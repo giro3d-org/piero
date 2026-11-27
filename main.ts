@@ -55,6 +55,7 @@ async function start(): Promise<PieroApplication> {
         misc.DownloadDataset,
         misc.PostProcessEntities,
         misc.Graticule,
+        misc.UrlCoordinates,
 
         /**
          * Widgets

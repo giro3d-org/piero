@@ -3,41 +3,18 @@ import type { Box3, Object3D } from 'three';
 import type { Ref } from 'vue';
 
 import { defineStore } from 'pinia';
-import { Vector3 } from 'three';
 import { ref } from 'vue';
 
-import type CameraPosition from '@/types/CameraPosition';
+import type { LookAt } from '@/configuration/lookAt';
 import type NavigationMode from '@/types/NavigationMode';
 
 export const useCameraStore = defineStore('camera', () => {
-    const cameraPosition = ref<CameraPosition>();
-    //  Giro3D camera3D.position is *not always* the same as orbitControls.getPosition()
-    const camera3dPosition = ref<Vector3>(new Vector3());
+    const cameraPosition = ref<LookAt>();
     const navigationMode = ref<NavigationMode>('orbit');
     const _isUserInteracting = ref<boolean>(false);
 
-    /** Gets the current camera position and parameters */
-    function getCameraPosition(): CameraPosition {
-        if (cameraPosition.value === undefined) {
-            throw new Error('Cannot get cameraPosition');
-        }
-        return cameraPosition.value;
-    }
-
-    /** Gets the "real" camera position */
-    function getCamera3dPosition(): Vector3 {
-        return camera3dPosition.value;
-    }
-
-    /** Sets the camera position (e.g. from bookmark) */
-    function setCameraPosition(pos: CameraPosition): void {
+    function setCurrentPosition(pos: LookAt): void {
         cameraPosition.value = pos;
-    }
-
-    /** Sets the camera position internally (after being updated) */
-    function setCurrentPosition(pos: CameraPosition, position3d: Vector3): void {
-        cameraPosition.value = pos;
-        camera3dPosition.value.copy(position3d);
     }
 
     /** Gets the navigation mode */
@@ -65,19 +42,21 @@ export const useCameraStore = defineStore('camera', () => {
     }
 
     /** Moves the camera to look to an object from top-down with a smooth transition */
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    function lookTopDownAt(obj: Box3 | Entity3D | Object3D): void {
+    function lookTopDownAt(_obj: Box3 | Entity3D | Object3D): void {
+        // Nothing to do, rely on action listeners.
+    }
+
+    function goTo(_lookAt: LookAt): void {
         // Nothing to do, rely on action listeners.
     }
 
     return {
-        getCamera3dPosition,
-        getCameraPosition,
+        cameraPosition,
         getNavigationMode,
         getNavigationModeRef,
+        goTo,
         isUserInteracting,
         lookTopDownAt,
-        setCameraPosition,
         setCurrentPosition,
         setIsUserInteracting,
         setNavigationMode,
