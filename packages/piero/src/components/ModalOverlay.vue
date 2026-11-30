@@ -1,8 +1,17 @@
 <script setup lang="ts">
-    defineProps({
-        show: Boolean,
-        title: String,
-    });
+    defineProps<{
+        show: boolean;
+        showCancelButton?: boolean;
+        showCloseButton?: boolean;
+        showOkButton?: boolean;
+        title: string;
+    }>();
+
+    defineEmits<{
+        cancel: [];
+        close: [];
+        ok: [];
+    }>();
 </script>
 
 <template>
@@ -10,16 +19,16 @@
         <div class="background"></div>
         <div
             :class="['modal', 'fade', 'd-block', show ? 'show' : null]"
-            id="exampleModal"
             tabindex="-1"
-            aria-labelledby="exampleModalLabel"
+            aria-labelledby="modalLabel"
             aria-hidden="true"
         >
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h1 class="modal-title fs-5" id="exampleModalLabel">{{ title }}</h1>
+                        <h1 class="modal-title fs-5" id="modalLabel">{{ title }}</h1>
                         <button
+                            v-if="showCloseButton"
                             type="button"
                             class="btn-close"
                             @click="$emit('close')"
@@ -31,11 +40,30 @@
                     <div class="modal-footer">
                         <button
                             type="button"
+                            v-if="showCloseButton"
                             @click="$emit('close')"
                             class="btn btn-secondary"
                             data-bs-dismiss="modal"
                         >
                             Close
+                        </button>
+                        <button
+                            type="button"
+                            v-if="showCancelButton"
+                            @click="$emit('cancel')"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            @click="$emit('ok')"
+                            v-if="showOkButton"
+                            class="btn btn-primary"
+                            data-bs-dismiss="modal"
+                        >
+                            OK
                         </button>
                     </div>
                 </div>
@@ -47,7 +75,8 @@
 <style scoped>
     .background {
         opacity: 0.5;
-        position: absolute;
+        position: fixed;
+        z-index: 1;
         top: 0;
         left: 0;
         width: 100vw;
