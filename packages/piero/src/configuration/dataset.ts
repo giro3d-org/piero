@@ -9,6 +9,11 @@ export interface Dataset {
      */
     attribution?: string;
     /**
+     * The dataset unique identifier.
+     * Used by some modules to unambiguously find a dataset.
+     */
+    id: string;
+    /**
      * The name of the dataset to display in the UI.
      */
     name: string;
@@ -40,6 +45,11 @@ export const Dataset = z
          * The name of the dataset to display in the UI.
          */
         name: z.string().nonempty(),
+        /**
+         * The dataset unique identifier.
+         * Used by some modules to unambiguously find a dataset.
+         */
+        id: z.string().nonempty(),
         /**
          * The dataset's default opacity.
          * @defaultValue 1

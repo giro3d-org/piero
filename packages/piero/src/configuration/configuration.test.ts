@@ -104,6 +104,7 @@ describe('ConfigurationBuilder', () => {
                 name: 'bar',
                 type: 'foo',
                 attribution: 'hello',
+                id: 'eba90393-a74a-48a4-97bf-871a372d44ba',
             },
         ];
 
@@ -121,6 +122,7 @@ describe('ConfigurationBuilder', () => {
                 group: false,
                 type: 'foo',
                 attribution: 'hello',
+                id: 'eba90393-a74a-48a4-97bf-871a372d44ba',
                 visible: false,
                 opacity: 1,
             },

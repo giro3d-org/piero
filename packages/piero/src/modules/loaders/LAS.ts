@@ -1,6 +1,7 @@
 import PointCloud from '@giro3d/giro3d/entities/PointCloud';
 import COPCSource from '@giro3d/giro3d/sources/COPCSource';
 import LASSource from '@giro3d/giro3d/sources/LASSource';
+import { MathUtils } from 'three';
 import z from 'zod';
 
 import type { DatasetBuilder, LoadDatasetFromFile } from '@/api/dataset';
@@ -69,6 +70,7 @@ const copcBuilder: DatasetBuilder = context => {
 const loader: LoadDatasetFromFile = context => {
     const result: LASDataset = {
         group: false,
+        id: MathUtils.generateUUID(),
         name: context.filename,
         // TODO we currently cannot stream a COPC file from a file, it causes an error during decoding
         // (something like "Error: Invalid EVLR header length (must be 60)"),
