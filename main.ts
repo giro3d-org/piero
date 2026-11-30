@@ -4,12 +4,12 @@ import { createPieroApp, loadRemoteConfiguration } from '@giro3d/piero';
 import { CityJSONLoader } from '@giro3d/piero-plugin-cityjson';
 import { GeohashGeocoder } from '@giro3d/piero-plugin-geohash';
 import { OBJLoader } from '@giro3d/piero-plugin-obj';
-import { analysis, loaders, misc, panels, search, widgets } from '@giro3d/piero/modules';
 // Import Giro3D CSS
-import '@giro3d/piero/piero.css';
 
 // You can customize Piero's theme by using a custom .scss file
 import './theme.scss';
+import { analysis, loaders, misc, panels, search, widgets } from '@giro3d/piero/modules';
+import z, { ZodError } from 'zod';
 
 class Environment {
     public readonly baseUrl: string;
@@ -23,6 +23,27 @@ class Environment {
 
 // Load the environment variables.
 const env = new Environment();
+
+function showError(e: Error): void {
+    let messages: string[] = [];
+
+    if (e instanceof ZodError) {
+        messages = z.prettifyError(e).split('\n');
+    } else {
+        messages = [e.message];
+    }
+
+    const node = document.getElementById('app') as HTMLElement;
+    node.innerHTML = `
+            <div class="alert alert-danger m-4" role="alert">
+              <h4 class="alert-heading"><i class="bi bi-exclamation-diamond-fill"></i> Invalid configuration</h4>
+              ${messages.map(msg => `<span>${msg}</span><br/>`)}
+
+              <hr>
+              <p class="mb-0">Check your configuration file and retry.</p>
+            </div>
+        `;
+}
 
 async function start(): Promise<PieroApplication> {
     // Piero can either load a remote configuration from the provided 'config' URL param
@@ -152,6 +173,7 @@ start()
             document.title = env.title;
         }
     })
-    .catch(e => {
+    .catch((e: Error) => {
         console.error('Failed to instanciate Piero', e);
+        showError(e);
     });
