@@ -37,8 +37,8 @@ beforeEach(() => {
                 type: 'testTypeB',
             },
         ],
+        group: true,
         name: 'my group',
-        type: 'group',
         visible: true,
     });
 });

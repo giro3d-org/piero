@@ -68,6 +68,7 @@ const copcBuilder: DatasetBuilder = context => {
 
 const loader: LoadDatasetFromFile = context => {
     const result: LASDataset = {
+        group: false,
         name: context.filename,
         // TODO we currently cannot stream a COPC file from a file, it causes an error during decoding
         // (something like "Error: Invalid EVLR header length (must be 60)"),

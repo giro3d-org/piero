@@ -51,6 +51,7 @@ const builder: DatasetBuilder = context => {
 
 const loader: LoadDatasetFromFile = context => {
     const result = {
+        group: false,
         layerType: 'color',
         name: context.filename,
         projection: 'EPSG:4326',

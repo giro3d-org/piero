@@ -1,7 +1,7 @@
 import z from 'zod';
 
 /**
- * Base  for all datasets in a Piero configuration.
+ * Base for all datasets in a Piero configuration.
  */
 export interface Dataset {
     /**
@@ -19,7 +19,6 @@ export interface Dataset {
     opacity?: number;
     /**
      * The dataset type key, used to determine which loader to use.
-     * Note: cannot be `group`, as it is a reserved word.
      */
     type: string;
     /**
@@ -36,6 +35,7 @@ export interface Dataset {
 
 export const Dataset = z
     .object({
+        group: z.literal(false).optional().default(false),
         /**
          * The name of the dataset to display in the UI.
          */
@@ -47,7 +47,6 @@ export const Dataset = z
         opacity: z.number().min(0).max(1).default(1).optional(),
         /**
          * The dataset type key, used to determine which loader to use.
-         * Note: cannot be `folder`, as it is a reserved word.
          */
         type: z.string().nonempty(),
         /**
@@ -69,25 +68,22 @@ z.globalRegistry.add(Dataset, { id: 'Dataset' });
  */
 export type Datagroup = {
     children: DatasetOrGroup[];
+    group: true;
     name: string;
-    type: 'group';
     visible?: boolean;
 };
 
 export type DatasetOrGroup = Datagroup | Dataset;
 
 /** @internal */
-export const Datagroup: z.ZodType<Datagroup> = z.lazy(() =>
+export const Datagroup = z.lazy(() =>
     z.object({
         children: z.array(DatasetOrGroup),
+        group: z.literal(true),
         /**
          * The name of the folder to display in the UI.
          */
         name: z.string().nonempty(),
-        /**
-         * The type of the group. Must be `"group"`.
-         */
-        type: z.literal('group'),
         /**
          * The default visibility of the group.
          */
@@ -96,9 +92,20 @@ export const Datagroup: z.ZodType<Datagroup> = z.lazy(() =>
 );
 z.globalRegistry.add(Datagroup, { id: 'Datagroup' });
 
-export const DatasetOrGroup: z.ZodType<DatasetOrGroup> = z.union([Datagroup, Dataset]);
+export const DatasetOrGroup: z.ZodType<DatasetOrGroup> = z.discriminatedUnion('group', [
+    Datagroup,
+    Dataset,
+]);
 z.globalRegistry.add(DatasetOrGroup, { id: 'DatasetOrGroup' });
 
 export function isDatagroupConfig(ds: DatasetOrGroup): ds is Datagroup {
-    return ds.type === 'group';
+    return ds.group === true;
+}
+
+export function visit(item: DatasetOrGroup, callback: (item: DatasetOrGroup) => void): void {
+    callback(item);
+
+    if (isDatagroupConfig(item)) {
+        item.children.forEach(c => visit(c, callback));
+    }
 }

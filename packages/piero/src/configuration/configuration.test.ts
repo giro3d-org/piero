@@ -97,7 +97,8 @@ describe('ConfigurationBuilder', () => {
         const datasets: DatasetOrGroup[] = [
             {
                 name: 'folder 1',
-                type: 'group',
+                group: true,
+                children: [],
             },
             {
                 name: 'bar',
@@ -111,12 +112,13 @@ describe('ConfigurationBuilder', () => {
         const expected: DatasetOrGroup[] = [
             {
                 name: 'folder 1',
-                type: 'group',
+                group: true,
                 visible: false,
-                opacity: 1,
+                children: [],
             },
             {
                 name: 'bar',
+                group: false,
                 type: 'foo',
                 attribution: 'hello',
                 visible: false,

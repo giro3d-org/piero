@@ -45,6 +45,7 @@ const highlight: HighlightFn = (pick: PickResult) => {
 
 const loader: LoadDatasetFromFile = context => {
     const result = {
+        group: false,
         name: context.filename,
         type: 'ifc',
         url: context.file,

@@ -42,7 +42,6 @@ export abstract class DatasetBase<
 > extends EventDispatcher<DatasetEventMap & TEventMap> {
     public readonly config: TConfig;
     public readonly name: string;
-    public readonly type: TConfig['type'];
     public readonly uuid: string;
 
     public get depth(): number {
@@ -132,7 +131,6 @@ export abstract class DatasetBase<
 
     public constructor(config: TConfig) {
         super();
-        this.type = config.type;
         this.uuid = MathUtils.generateUUID();
         this.name = config.name;
         this._parent = null;
@@ -211,7 +209,7 @@ export class Datagroup extends DatasetBase<config.Datagroup, DatasetGroupEventMa
     }
 
     public static isGroup = (obj: unknown): obj is Datagroup =>
-        isObject(obj) && (obj as Datagroup).type === 'group';
+        isObject(obj) && (obj as Datagroup).config.group === true;
 
     public leafs(): Dataset[] {
         return this._children.map(c => c.leafs()).flat();
@@ -249,6 +247,10 @@ export class Datagroup extends DatasetBase<config.Datagroup, DatasetGroupEventMa
 
 /** Dataset item */
 export class Dataset extends DatasetBase<config.Dataset, DatasetEventMap> {
+    public get type(): string {
+        return this.config.type;
+    }
+
     public constructor(conf: config.Dataset) {
         super(conf);
 

@@ -36,7 +36,7 @@
     ],
     "data": [
         {
-            "type": "group",
+            "group": true,
             "name": "Miscellaneous",
             "children": [
                 {
@@ -44,14 +44,14 @@
                     "name": "Unsupported dataset"
                 },
                 {
-                    "type": "group",
+                    "group": true,
                     "name": "Empty folder",
                     "children": []
                 }
             ]
         },
         {
-            "type": "group",
+            "group": true,
             "name": "3D",
             "children": [
                 {
@@ -98,7 +98,7 @@
             ]
         },
         {
-            "type": "group",
+            "group": true,
             "name": "Overlays",
             "children": [
                 {
@@ -389,7 +389,7 @@
             ]
         },
         {
-            "type": "group",
+            "group": true,
             "name": "Basemaps",
             "visible": true,
             "children": [
@@ -437,7 +437,7 @@
             ]
         },
         {
-            "type": "group",
+            "group": true,
             "name": "Terrain",
             "visible": true,
             "children": [

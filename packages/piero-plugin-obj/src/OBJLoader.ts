@@ -13,6 +13,7 @@ export type OBJDataset = z.infer<typeof OBJDataset>;
 
 const loader: api.dataset.LoadDatasetFromFile = context => {
     const result = {
+        group: false,
         name: context.filename,
         type: 'obj',
         url: context.file,

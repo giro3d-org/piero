@@ -28,6 +28,7 @@ export type CityJSONDataset = z.infer<typeof CityJSONDataset>;
 
 export const loader: api.dataset.LoadDatasetFromFile = context => {
     const result = {
+        group: false,
         name: context.filename,
         type: 'cityjson',
         url: context.file,

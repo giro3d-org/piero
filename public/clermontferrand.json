@@ -33,7 +33,7 @@
     "data": [
         {
             "name": "3D",
-            "type": "group",
+            "group": true,
             "children": [
                 {
                     "name": "LIDAR HD",
@@ -50,7 +50,7 @@
         },
         {
             "name": "Thématiques",
-            "type": "group",
+            "group": true,
             "children": [
                 {
                     "type": "wms",

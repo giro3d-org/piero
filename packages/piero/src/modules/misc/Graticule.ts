@@ -7,6 +7,8 @@ import type { DatasetBuilder } from '@/api/dataset';
 import type { PieroContext } from '@/context';
 import type { Module } from '@/module';
 
+import { isDatagroupConfig } from '@/configuration/dataset';
+
 let visible = false;
 let opacity = 1;
 
@@ -108,10 +110,12 @@ const builder: (pieroContext: PieroContext) => DatasetBuilder = pieroContext => 
         });
 
         pieroContext.events.addEventListener('dataset-visibility-changed', e => {
-            const type = e.value.config.type;
-            if (type === 'graticule') {
-                visible = e.value.visible;
-                update();
+            if (!isDatagroupConfig(e.value.config)) {
+                const type = e.value.config.type;
+                if (type === 'graticule') {
+                    visible = e.value.visible;
+                    update();
+                }
             }
         });
 
