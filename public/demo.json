@@ -492,6 +492,61 @@
             "name": "Graticule"
         }
     ],
+    "bookmarks": [
+        {
+            "title": "LIDAR HD",
+            "lookAt": {
+                "altitude": 1404.429638814936,
+                "heading": -43.312466937053486,
+                "latitude": 45.74898498528579,
+                "longitude": 4.849587290815008,
+                "tilt": -38.17045936795145
+            },
+            "datasets": ["LHD_FXX_0842_6520_PTS_LAMB93_IGN69.copc.laz"]
+        },
+        {
+            "title": "Building",
+            "lookAt": {
+                "altitude": 211.09942017913642,
+                "heading": 7.557943925288787,
+                "latitude": 45.744454269481444,
+                "longitude": 4.8252018650853685,
+                "tilt": -26.392523364576586
+            },
+            "datasets": ["19_rue_Marc_Antoine_Petit.ifc"]
+        },
+        {
+            "title": "Fourvière",
+            "lookAt": {
+                "altitude": 788.0207492417784,
+                "heading": -42.90920495711509,
+                "latitude": 45.756891883620135,
+                "longitude": 4.828195340561748,
+                "tilt": -35.92523364494098
+            },
+            "datasets": ["bdtopo", "ign-plan", "ign-elevation"]
+        },
+        {
+            "title": "Place Bellecour",
+            "lookAt": {
+                "altitude": 830.074350146014,
+                "heading": 0.000008091551645218442,
+                "latitude": 45.7575032031506,
+                "longitude": 4.831894013503522,
+                "tilt": -89.99994271439681
+            }
+        },
+        {
+            "title": "Confluence",
+            "lookAt": {
+                "altitude": 1141.2123979227724,
+                "heading": -4.073355669191679,
+                "latitude": 45.71254344962227,
+                "longitude": 4.819189923627485,
+                "tilt": -23.11755864496772
+            }
+        }
+    ],
     "modules": {
         "builtin-minimap": {
             "type": "mvt",
