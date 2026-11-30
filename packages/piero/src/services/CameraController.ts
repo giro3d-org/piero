@@ -22,9 +22,10 @@ import {
     Vector4,
 } from 'three';
 
+import type { LookAt } from '@/configuration/lookAt';
 import type NavigationMode from '@/types/NavigationMode';
 
-import { getLookAtTarget } from '@/configuration/lookAt';
+import { getLookAtTarget, toLookAt } from '@/configuration/lookAt';
 import CameraControlsInspector from '@/giro3d/CameraControlsInspector';
 import { useCameraStore } from '@/stores/camera';
 import { useGiro3dStore } from '@/stores/giro3d';
@@ -126,11 +127,11 @@ class CameraController extends EventDispatcher<CameraControllerEventMap> {
 
         this._store.$onAction(({ args, name }) => {
             switch (name) {
+                case 'goTo':
+                    this.goToLookAt(args[0]);
+                    break;
                 case 'lookTopDownAt':
                     void this.lookTopDownAt(args[0]);
-                    break;
-                case 'setCameraPosition':
-                    this.setCamera(args[0]);
                     break;
                 case 'setNavigationMode':
                     this.setNavigationMode(args[0]);
@@ -195,6 +196,7 @@ class CameraController extends EventDispatcher<CameraControllerEventMap> {
 
         return cameraPosition;
     }
+
     /**
      * Looks to a bounding box or Object3D.
      *
@@ -218,6 +220,15 @@ class CameraController extends EventDispatcher<CameraControllerEventMap> {
             void this._orbitControls.setFocalOffset(0, 0, 0);
             return this._orbitControls.fitToBox(bbox, enableTransition, options);
         });
+    }
+
+    public goToLookAt(lookAt: LookAt): void {
+        const { altitude, latitude, longitude } = lookAt;
+        const origin = Coordinates.WGS84(latitude, longitude, altitude)
+            .as(this._instance.coordinateSystem)
+            .toVector3();
+        const direction = getLookAtTarget(origin, lookAt);
+        void this.lookAt(origin, direction, false);
     }
 
     /**
@@ -269,6 +280,7 @@ class CameraController extends EventDispatcher<CameraControllerEventMap> {
 
         return this.lookAt(cameraPosition, center, enableTransition);
     }
+
     public setCamera(pos: CameraPosition): void {
         void this.executeInteraction(async () => {
             this._orbitControls.setOrbitPoint(0, 0, 0);
@@ -290,23 +302,6 @@ class CameraController extends EventDispatcher<CameraControllerEventMap> {
             this._orbitControls.update(0);
             return Promise.resolve();
         });
-    }
-
-    /**
-     * Sets initial position of camera to view an extent.
-     *
-     * @param extent - Extent to look at
-     * @param altitude - Altitude of camera
-     */
-    public setInitialPosition(extent: Extent, altitude = 4000): void {
-        const cameraPosition = new Coordinates(
-            extent.crs,
-            extent.west,
-            extent.south,
-            altitude,
-        ).toVector3();
-        const center = extent.centerAsVector3();
-        void this.lookAt(cameraPosition, center, false);
     }
 
     protected getBox(obj: Box3 | Entity3D | Object3D): Box3 {
@@ -474,11 +469,12 @@ class CameraController extends EventDispatcher<CameraControllerEventMap> {
     }
 
     private onAfterCameraUpdate(): void {
-        // this.instance.view.camera.position is *not always* the same as orbitControls.getPosition()
-        this._store.setCurrentPosition(
-            this.getCameraPosition(),
-            this._instance.view.camera.position,
+        const lookAt: LookAt = toLookAt(
+            this._instance.coordinateSystem,
+            this._instance.view.camera,
         );
+
+        this._store.setCurrentPosition(lookAt);
     }
 
     private onBeforeCameraUpdate(): void {

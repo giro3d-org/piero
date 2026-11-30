@@ -1,5 +1,5 @@
+import type { Bookmark } from '@/configuration/bookmark';
 import type { BookmarkStore } from '@/stores/bookmarks';
-import type Bookmark from '@/types/Bookmark';
 
 export interface BookmarkApi {
     clearBookmarks(): void;
