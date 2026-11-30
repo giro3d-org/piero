@@ -5,6 +5,7 @@ import z from 'zod';
 import { LookAt } from './lookAt';
 
 export interface Bookmark {
+    datasets?: string[];
     /** The camera position */
     lookAt: LookAt;
     /** Name of the bookmark displayed in the UI */
@@ -15,13 +16,15 @@ export const Bookmark: z.ZodType<Bookmark> = z.object({
     /** The camera position */
     lookAt: LookAt,
     /** Name of the bookmark displayed in the UI */
+    datasets: z.array(z.string()).optional(),
     title: z.string().nonempty(),
 });
 
 z.globalRegistry.add(Bookmark, { id: 'Bookmark' });
 
 export function fromGeojsonFeature(feature: geojson.Feature): Bookmark {
-    const { heading, name, tilt } = feature.properties as {
+    const { datasets, heading, name, tilt } = feature.properties as {
+        datasets?: string[];
         heading: number;
         name: string;
         tilt: number;
@@ -30,6 +33,7 @@ export function fromGeojsonFeature(feature: geojson.Feature): Bookmark {
     const [longitude, latitude, altitude] = geometry.coordinates;
 
     return {
+        datasets,
         lookAt: {
             altitude,
             heading,
@@ -50,6 +54,7 @@ export function toGeojsonFeature(bookmark: Bookmark): geojson.Feature {
             type: 'Point',
         },
         properties: {
+            datasets: bookmark.datasets,
             heading,
             name: bookmark.title,
             tilt,
