@@ -53,6 +53,7 @@
             @submit="submitResult"
             id="search-place-autocomplete"
             placeholder="Search..."
+            class="shadow-sm"
         >
             <template #result="{ result, props }">
                 <li v-bind="props" class="autocomplete-result result overflow-hidden my-2">
@@ -85,7 +86,6 @@
 <style lang="css">
     .autocomplete-input {
         background-color: var(--bs-body-bg) !important;
-        border: solid 1px var(--bs-secondary) !important;
         height: 2.5rem;
     }
     .autocomplete-result {
