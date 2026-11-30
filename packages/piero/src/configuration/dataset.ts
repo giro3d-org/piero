@@ -1,13 +1,18 @@
 import z from 'zod';
 
 /**
- * Base  for all datasets in a Piero configuration.
+ * Base for all datasets in a Piero configuration.
  */
 export interface Dataset {
     /**
      * The dataset attribution.
      */
     attribution?: string;
+    /**
+     * The dataset unique identifier.
+     * Used by some modules to unambiguously find a dataset.
+     */
+    id: string;
     /**
      * The name of the dataset to display in the UI.
      */
@@ -40,6 +45,11 @@ export const Dataset = z
          * The name of the dataset to display in the UI.
          */
         name: z.string().nonempty(),
+        /**
+         * The dataset unique identifier.
+         * Used by some modules to unambiguously find a dataset.
+         */
+        id: z.string().nonempty(),
         /**
          * The dataset's default opacity.
          * @defaultValue 1
@@ -101,4 +111,12 @@ z.globalRegistry.add(DatasetOrGroup, { id: 'DatasetOrGroup' });
 
 export function isDatagroupConfig(ds: DatasetOrGroup): ds is Datagroup {
     return ds.type === 'group';
+}
+
+export function visit(item: DatasetOrGroup, callback: (item: DatasetOrGroup) => void): void {
+    callback(item);
+
+    if (isDatagroupConfig(item)) {
+        item.children.forEach(c => visit(c, callback));
+    }
 }

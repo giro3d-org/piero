@@ -3,6 +3,7 @@ import type z from 'zod';
 import CoordinateSystem from '@giro3d/giro3d/core/geographic/CoordinateSystem';
 import VectorSource from '@giro3d/giro3d/sources/VectorSource';
 import KMLFormat from 'ol/format/KML';
+import { MathUtils } from 'three';
 
 import type { DatasetBuilder, DatasetBuildResult, LoadDatasetFromFile } from '@/api/dataset';
 import type { PieroContext } from '@/context';
@@ -51,6 +52,7 @@ const builder: DatasetBuilder = context => {
 
 const loader: LoadDatasetFromFile = context => {
     const result = {
+        id: MathUtils.generateUUID(),
         layerType: 'color',
         name: context.filename,
         projection: 'EPSG:4326',

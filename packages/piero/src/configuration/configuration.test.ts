@@ -98,11 +98,13 @@ describe('ConfigurationBuilder', () => {
             {
                 name: 'folder 1',
                 type: 'group',
+                children: [],
             },
             {
                 name: 'bar',
                 type: 'foo',
                 attribution: 'hello',
+                id: 'eba90393-a74a-48a4-97bf-871a372d44ba',
             },
         ];
 
@@ -113,12 +115,13 @@ describe('ConfigurationBuilder', () => {
                 name: 'folder 1',
                 type: 'group',
                 visible: false,
-                opacity: 1,
+                children: [],
             },
             {
                 name: 'bar',
                 type: 'foo',
                 attribution: 'hello',
+                id: 'eba90393-a74a-48a4-97bf-871a372d44ba',
                 visible: false,
                 opacity: 1,
             },

@@ -3,6 +3,7 @@ import type z from 'zod';
 
 import EntityPanel from '@giro3d/giro3d/gui/EntityPanel';
 import { IfcCategoryMap } from 'openbim-components';
+import { MathUtils } from 'three';
 
 import type { DatasetBuilder, LoadDatasetFromFile } from '@/api/dataset';
 import type { PieroContext } from '@/context';
@@ -45,6 +46,7 @@ const highlight: HighlightFn = (pick: PickResult) => {
 
 const loader: LoadDatasetFromFile = context => {
     const result = {
+        id: MathUtils.generateUUID(),
         name: context.filename,
         type: 'ifc',
         url: context.file,

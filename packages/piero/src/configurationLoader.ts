@@ -4,12 +4,35 @@ import CoordinateSystem from '@giro3d/giro3d/core/geographic/CoordinateSystem';
 
 import type { CrsDefinition } from './configuration/crs';
 
-import { Configuration } from './configuration/configuration';
+import { Configuration, ConfigurationError } from './configuration/configuration';
+import { type DatasetOrGroup, isDatagroupConfig, visit } from './configuration/dataset';
 import Fetcher from './utils/Fetcher';
 
 export type ConfigurationOutput = z.output<typeof Configuration>;
 
 let currentConfiguration: Readonly<ConfigurationOutput> | null = null;
+
+/** Check for errors that cannot be caught by Zod validation */
+function checkConfiguration(config: Configuration): void {
+    if (config.data) {
+        checkUniqueDatasetsIds(config.data);
+    }
+}
+
+function checkUniqueDatasetsIds(data: DatasetOrGroup[]): void {
+    const ids = new Set<string>();
+
+    data.forEach(item =>
+        visit(item, ds => {
+            if (!isDatagroupConfig(ds)) {
+                if (ids.has(ds.id)) {
+                    throw new ConfigurationError(`Duplicate dataset id: ${ds.id}`);
+                }
+                ids.add(ds.id);
+            }
+        }),
+    );
+}
 
 export function getConfig(): Readonly<ConfigurationOutput> {
     if (currentConfiguration == null) {
@@ -25,6 +48,8 @@ export async function loadRemoteConfiguration(url: string): Promise<Configuratio
 }
 
 export async function setConfiguration(newConfiguration: Configuration): Promise<void> {
+    checkConfiguration(newConfiguration);
+
     const actual = Configuration.parse(newConfiguration);
     let crsToRegister: CrsDefinition[] = [];
 
