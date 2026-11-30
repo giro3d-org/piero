@@ -301,13 +301,24 @@ export default class DatasetManager {
         newVisibility: boolean,
     ): Promise<void> {
         try {
+            // Make sure that when activating a dataset/group contained
+            // in a non-visible folder, the folder becomes visible,
+            // and recursively to the root folder.
+            if (newVisibility) {
+                let parent = dataset.parent;
+                while (parent) {
+                    parent.visibleSelf = true;
+                    parent = parent.parent;
+                }
+            }
+
             dataset.visibleSelf = newVisibility;
             if (dataset.state !== DatasetState.Loaded && dataset.visible) {
                 await this.preloadDataset(dataset);
             }
             await this.updateDataset(dataset);
             if (Datagroup.isGroup(dataset)) {
-                dataset.children.forEach(ds => void this.onVisibilityChanged(ds, ds.visibleSelf));
+                dataset.children.forEach(ds => void this.updateDataset(ds));
             }
         } catch {
             dataset.visibleSelf = false;
