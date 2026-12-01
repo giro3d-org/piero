@@ -279,6 +279,7 @@
         max-height: 60%;
         margin-right: 1rem;
         margin-bottom: 5rem;
+        z-index: 1;
     }
 
     .search {
