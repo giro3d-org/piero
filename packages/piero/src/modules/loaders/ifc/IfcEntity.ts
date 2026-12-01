@@ -1,3 +1,4 @@
+import type Context from '@giro3d/giro3d/core/Context';
 import type Coordinates from '@giro3d/giro3d/core/geographic/Coordinates';
 import type PickableFeatures from '@giro3d/giro3d/core/picking/PickableFeatures';
 import type PickOptions from '@giro3d/giro3d/core/picking/PickOptions';
@@ -22,7 +23,7 @@ import {
     SimpleScene,
     toCompositeID,
 } from 'openbim-components';
-import { Group, Matrix4, MeshBasicMaterial, Vector3 } from 'three';
+import { Group, Matrix4, MeshBasicMaterial, Sphere, Vector3 } from 'three';
 
 import { fillObject3DUserData } from '@/loaders/userData';
 import Fetcher from '@/utils/Fetcher';
@@ -36,6 +37,7 @@ import { isObject } from '@/utils/Types';
 ///// HIGHLIGHTING
 
 const tempMatrix = new Matrix4();
+const tempSphere = new Sphere();
 
 type FragmentTypeName = 'bbox' | 'selection';
 
@@ -410,6 +412,10 @@ export default class IfcEntity
         return [];
     }
 
+    public override postUpdate(context: Context, _changeSources: Set<unknown>): void {
+        this.updateMinMaxDistance(context);
+    }
+
     protected async initClassification(): Promise<void> {
         this._classificationCache = await this.regenerateClassification([
             ClassificationSystem.STOREY,
@@ -577,6 +583,7 @@ export default class IfcEntity
         }
         return this._indexMap[expressID];
     }
+
     private updateFragmentFill(name: FragmentTypeName, fragmentID: string): void {
         const ids = this._ifcSelection[name][fragmentID];
         const fragment = this._fragmentManager.list[fragmentID];
@@ -613,5 +620,22 @@ export default class IfcEntity
                 i++;
             }
         }
+    }
+
+    private updateMinMaxDistance(context: Context): void {
+        const cameraPos = context.view.camera.position;
+        const box = this.getBoundingBox();
+
+        if (!box) {
+            return;
+        }
+
+        const sphere = box.getBoundingSphere(tempSphere);
+
+        const centerDistance = sphere.center.distanceTo(cameraPos);
+        const radius = sphere.radius;
+
+        this._distance.min = centerDistance - radius;
+        this._distance.max = centerDistance + radius;
     }
 }
