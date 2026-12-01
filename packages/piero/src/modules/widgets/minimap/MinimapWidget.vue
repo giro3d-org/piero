@@ -20,6 +20,7 @@
 
     import type { PieroContext } from '@/context';
 
+    import StartStopListener from '@/utils/StartStopListener';
     import { getColorScheme } from '@/utils/theme';
 
     import type { Configuration } from './config';
@@ -89,8 +90,6 @@
             }),
         });
 
-        let interval: NodeJS.Timeout | undefined = undefined;
-
         const ground = new Plane(new Vector3(0, 0, 1));
         const raycaster = new Raycaster();
         const vec3 = new Vector3();
@@ -101,6 +100,10 @@
             [0, 0],
             [0, 0],
         ];
+
+        const startStopListener = new StartStopListener(
+            props.context.view.getInstance().view.camera,
+        );
 
         const updateView = (): void => {
             const instance = props.context.view.getInstance();
@@ -126,20 +129,17 @@
             vectorLayer.changed();
 
             const view = map.value?.getView();
-            view?.fit(groundPolygon, { padding: [30, 50, 30, 50] });
+            view?.fit(groundPolygon, { padding: [60, 100, 60, 100] });
         };
 
-        const updateViewAfterDelay = (): void => {
-            clearTimeout(interval);
-            if (!collapsed.value) {
-                interval = setTimeout(updateView, 40);
-            }
+        startStopListener.addEventListener('stopped', updateView);
+
+        const updateLoop = (): void => {
+            requestAnimationFrame(updateLoop);
+            startStopListener.update();
         };
 
-        props.context.events.addEventListener('updated', updateViewAfterDelay);
-        props.context.events.addEventListener('ready', updateView);
-
-        updateView();
+        updateLoop();
 
         if (container.value) {
             container.value.onclick = (): void => {
