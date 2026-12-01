@@ -449,6 +449,7 @@
                     "layerType": "elevation",
                     "name": "IGN Elevation",
                     "layer": "ELEVATION.ELEVATIONGRIDCOVERAGE",
+                    "nodata": -1000,
                     "format": "image/x-bil;bits=32",
                     "visible": true,
                     "colorMap": {
