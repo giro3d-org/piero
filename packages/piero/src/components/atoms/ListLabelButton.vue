@@ -4,7 +4,9 @@
         text: string;
         title?: string;
     }>();
-    defineEmits(['click']);
+    defineEmits<{
+        click: [value: PointerEvent];
+    }>();
 </script>
 
 <template>
