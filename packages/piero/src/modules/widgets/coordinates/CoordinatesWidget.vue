@@ -1,14 +1,12 @@
 <script setup lang="ts">
     import { ref } from 'vue';
 
-    import type { PieroContext } from '@/context';
+    import type { WidgetProps } from '@/api/widgets';
 
     import CoordinateTuple from '@/components/CoordinateTuple.vue';
     import { useGiro3dStore } from '@/stores/giro3d';
 
-    defineProps<{
-        context: PieroContext;
-    }>();
+    defineProps<WidgetProps>();
 
     const store = useGiro3dStore();
 
