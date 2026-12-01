@@ -3,6 +3,7 @@
 
     import { ref, watch } from 'vue';
 
+    import type { WidgetProps } from '@/api/widgets';
     import type NavigationMode from '@/types/NavigationMode';
 
     import SwitchToggle from '@/components/SwitchToggle.vue';
@@ -11,6 +12,8 @@
 
     const camera = useCameraStore();
     const notificationStore = useNotificationStore();
+
+    defineProps<WidgetProps>();
 
     const navigationMode = ref<Ref<NavigationMode>>(camera.getNavigationModeRef());
     watch(navigationMode, newMode => {

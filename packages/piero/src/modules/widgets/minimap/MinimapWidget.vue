@@ -18,7 +18,7 @@
     import { Plane, Raycaster, Vector2, Vector3 } from 'three';
     import { onMounted, onUnmounted, ref, shallowRef } from 'vue';
 
-    import type { PieroContext } from '@/context';
+    import type { WidgetProps } from '@/api/widgets';
 
     import StartStopListener from '@/utils/StartStopListener';
     import { getColorScheme } from '@/utils/theme';
@@ -31,9 +31,7 @@
     const container = ref<HTMLDivElement>();
     const collapsed = ref<boolean>(false);
     const map = shallowRef<Map>();
-    const props = defineProps<{
-        context: PieroContext;
-    }>();
+    const props = defineProps<WidgetProps>();
 
     const store = useMinimapStore();
 
