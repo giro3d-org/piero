@@ -1,14 +1,14 @@
 <template>
-    <div class="d-flex" v-if="displayMode === 'cartesian'">
-        <CoordinateFragment :value="xValue" prefix="X" />
-        <CoordinateFragment :value="yValue" prefix="Y" />
+    <div class="row" v-if="displayMode === 'cartesian'">
+        <CoordinateFragment class="col-auto" :value="xValue" prefix="X" />
+        <CoordinateFragment class="col-auto" :value="yValue" prefix="Y" />
+        <CoordinateFragment class="col-auto" :value="zValue" prefix="Z" />
     </div>
-    <div class="d-flex" v-if="displayMode === 'geographic'">
-        <CoordinateFragment :value="latValue" prefix="Lat" />
-        <CoordinateFragment :value="lonValue" prefix="Lon" />
+    <div class="row row-cols-auto" v-if="displayMode === 'geographic'">
+        <CoordinateFragment class="col" :value="latValue" prefix="Lat" suffix="°" />
+        <CoordinateFragment class="col" :value="lonValue" prefix="Lon" suffix="°" />
+        <CoordinateFragment class="col" :value="zValue" prefix="Alt" :suffix="unit.getSymbol()" />
     </div>
-
-    <CoordinateFragment :value="zValue" prefix="Alt" :suffix="unit.getSymbol()" />
 </template>
 
 <script setup lang="ts">
