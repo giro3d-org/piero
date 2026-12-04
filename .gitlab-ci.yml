@@ -1,7 +1,5 @@
 default:
     image: node:24
-    before_script:
-        - npm ci
     id_tokens:
         NPM_ID_TOKEN:
             aud: 'npm:registry.npmjs.org'
@@ -23,21 +21,40 @@ workflow:
         - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") && $CI_COMMIT_TAG
         - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
+cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+        - node_modules/
+    policy: pull
+
+install:
+    stage: build
+    needs: []
+    script:
+        - export NODE_OPTIONS=--openssl-legacy-provider
+        - npm ci
+    cache:
+        key: ${CI_COMMIT_REF_SLUG}
+        paths:
+            - node_modules/
+        policy: pull-push
+
 lint:
     stage: build
+    needs: [install]
     script:
         - npm run lint
 
 test:
     stage: build
+    needs: [install]
     script:
         - npm run test
 
 build:
     stage: build
+    needs: [install]
     script:
-        - npm run libs:build
-        - npm run app:build
         - npm run site:build
 
 build-docker-image:
@@ -54,6 +71,7 @@ build-docker-image:
 
 pages:
     stage: publish
+    needs: [install]
     rules:
         - if: ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web") && $CI_COMMIT_TAG && $CI_COMMIT_TAG =~ $publish_app_tag
           variables:
@@ -78,6 +96,7 @@ pages:
 
 publish_packages:
     stage: publish
+    needs: [install]
     interruptible: false
     retry: 1
     script:
