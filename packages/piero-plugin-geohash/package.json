@@ -70,7 +70,7 @@
     },
     "peerDependencies": {
         "@giro3d/piero": "*",
-        "@giro3d/giro3d": "^2.0.0"
+        "@giro3d/giro3d": "^3.0.0"
     },
     "devDependencies": {
         "@types/latlon-geohash": "^2.0.0"
