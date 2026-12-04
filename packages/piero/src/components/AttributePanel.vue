@@ -34,7 +34,7 @@
 </script>
 
 <template>
-    <div class="card">
+    <div class="card root fs-small">
         <div class="card-header d-flex align-items-center justify-content-between">
             <i class="bi bi-card-checklist"></i>
             <span class="text-truncate">{{ name ?? parent }}</span>
@@ -52,7 +52,7 @@
             </template>
         </div>
         <div class="card-footer py-0">
-            <div class="d-flex align-items-center column-gap-3">
+            <div class="d-flex align-items-center">
                 <CoordinateTuple displayMode="geographic" :coordinates="point" />
                 <button
                     @click="copyText"
@@ -71,6 +71,9 @@
 </template>
 
 <style scoped>
+    .root {
+        font-size: smaller;
+    }
     .content {
         overflow-y: auto;
     }
