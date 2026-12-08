@@ -1,14 +1,13 @@
 import type Instance from '@giro3d/giro3d/core/Instance';
 import type PickResult from '@giro3d/giro3d/core/picking/PickResult';
 import type {
-    SegmentLabelFormatter,
+    LineLabelFormatter,
     SurfaceLabelFormatter,
     VertexLabelFormatter,
 } from '@giro3d/giro3d/entities/Shape';
 import type { CreationOptions } from '@giro3d/giro3d/interactions/DrawTool';
-import type View from '@giro3d/giro3d/renderer/View';
 import type { Geometry, Position } from 'geojson';
-import type { Vector2 } from 'three';
+import type { Vector2, Vector3 } from 'three';
 
 import Coordinates from '@giro3d/giro3d/core/geographic/Coordinates';
 import CoordinateSystem from '@giro3d/giro3d/core/geographic/CoordinateSystem';
@@ -20,7 +19,7 @@ import DrawTool, {
     inhibitHook,
     limitRemovePointHook,
 } from '@giro3d/giro3d/interactions/DrawTool';
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils } from 'three';
 
 import type { AnnotationType } from '@/configuration/annotation';
 import type CameraController from '@/services/CameraController';
@@ -37,29 +36,6 @@ import { toGiro3DCoordinates } from '@/utils/Configuration';
 import Measure from '@/utils/Measure';
 import { getColorScheme } from '@/utils/theme';
 
-function promptTitle(defaultValue: string): string | null {
-    return window.prompt('Annotation name', defaultValue);
-}
-
-const numberFormat = new Intl.NumberFormat(undefined, {
-    maximumFractionDigits: 1,
-});
-
-const areaFormatter: SurfaceLabelFormatter = values => {
-    let area = values.area;
-
-    let unit = 'm²';
-    if (area > 1_000_000) {
-        area = area / 1_000_000;
-        unit = 'km²';
-    }
-
-    return `${numberFormat.format(area)} ${unit}`;
-};
-
-const tmpStart = new Vector3();
-const tmpEnd = new Vector3();
-
 function getAnnoationTypeFromGeoJSONGeometry(geom: Geometry): AnnotationType {
     switch (geom.type) {
         case 'LineString':
@@ -75,38 +51,29 @@ function getAnnoationTypeFromGeoJSONGeometry(geom: Geometry): AnnotationType {
     }
 }
 
-const lengthFormatter: (view: View) => SegmentLabelFormatter = (view: View) => values => {
-    const { camera } = view;
-    const { end, start } = values;
-
-    const ndcStart = tmpStart.copy(start).project(camera);
-    const ndcEnd = tmpEnd.copy(end).project(camera);
-
-    const sqLimit = Math.pow(100 / view.width, 2); // pixels
-
-    const distanceOnScreen = ndcStart.distanceToSquared(ndcEnd);
-
-    // Don't display the label if the segment is too short on the screen
-    if (distanceOnScreen < sqLimit) {
-        return null;
-    }
-
-    let length = values.length;
-
-    if (length == null || length <= 0) {
-        return null;
-    }
-
-    let unit = 'm';
-    if (length > 1_000) {
-        length = length / 1_000;
-        unit = 'km';
-    }
-
-    return `${numberFormat.format(length)} ${unit}`;
-};
+function promptTitle(defaultValue: string): string | null {
+    return window.prompt('Annotation name', defaultValue);
+}
 
 const pointFormatter: VertexLabelFormatter = values => {
+    const shape = values.shape as Shape<PieroShapeUserData>;
+    if (shape.userData.annotation) {
+        return shape.userData.annotation.title;
+    }
+
+    return null;
+};
+
+const surfaceFormatter: SurfaceLabelFormatter = values => {
+    const shape = values.shape as Shape<PieroShapeUserData>;
+    if (shape.userData.annotation) {
+        return shape.userData.annotation.title;
+    }
+
+    return null;
+};
+
+const lineFormatter: LineLabelFormatter = values => {
     const shape = values.shape as Shape<PieroShapeUserData>;
     if (shape.userData.annotation) {
         return shape.userData.annotation.title;
@@ -269,9 +236,10 @@ export default class AnnotationManager {
         const result = new Shape<PieroShapeUserData>({
             beforeRemovePoint: limitRemovePointHook(2),
             color: this._colorScheme.primary,
-            segmentLabelFormatter: lengthFormatter(this._instance.view),
+            lineLabelFormatter: lineFormatter,
             showLine: true,
-            showSegmentLabels: true,
+            showLineLabel: true,
+            showSegmentLabels: false,
             showVertexLabels: false,
             showVertices: true,
         });
@@ -319,7 +287,7 @@ export default class AnnotationManager {
             showSurfaceLabel: true,
             showVertexLabels: false,
             showVertices: true,
-            surfaceLabelFormatter: areaFormatter,
+            surfaceLabelFormatter: surfaceFormatter,
         });
         result.setPoints(points);
         return result;
@@ -354,8 +322,8 @@ export default class AnnotationManager {
 
     private drawLine(): void {
         this.draw('createLineString', 'linestring', 'New line annotation', {
-            segmentLabelFormatter: lengthFormatter(this._instance.view),
-            showSegmentLabels: this._store.showLabels(),
+            lineLabelFormatter: lineFormatter,
+            showLineLabel: this._store.showLabels(),
         });
     }
 
@@ -371,7 +339,7 @@ export default class AnnotationManager {
     private drawPolygon(): void {
         this.draw('createPolygon', 'polygon', 'New polygon annotation', {
             showSurfaceLabel: this._store.showLabels(),
-            surfaceLabelFormatter: areaFormatter,
+            surfaceLabelFormatter: surfaceFormatter,
         });
     }
 
