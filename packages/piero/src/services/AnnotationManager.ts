@@ -120,7 +120,6 @@ export default class AnnotationManager {
     private readonly _boundOnEndDrag: () => void;
     private readonly _boundOnKeyDown: (e: KeyboardEvent) => void;
     private readonly _boundOnStartDrag: () => void;
-    private readonly _boundUpdateLabels: () => void;
     private readonly _colorScheme: ColorScheme = getColorScheme();
     private readonly _drawTool: DrawTool;
     private _editedShape: Shape<PieroShapeUserData> | null = null;
@@ -147,7 +146,6 @@ export default class AnnotationManager {
             camera.enabled = false;
         };
 
-        this._boundUpdateLabels = this.updateLabels.bind(this);
         this._boundExitEdition = (): void => {
             this._instance.domElement.removeEventListener('contextmenu', this._boundExitEdition);
             this.stopEdition(false);
@@ -159,8 +157,6 @@ export default class AnnotationManager {
 
         this._boundOnKeyDown = this.onKeyDown.bind(this);
         document.addEventListener('keydown', this._boundOnKeyDown);
-
-        this._instance.addEventListener('after-camera-update', this._boundUpdateLabels);
 
         this._store.$onAction(({ after, args, name }) => {
             after(() => {
@@ -204,8 +200,6 @@ export default class AnnotationManager {
 
         this._drawTool.removeEventListener('start-drag', this._boundOnStartDrag);
         this._drawTool.removeEventListener('end-drag', this._boundOnEndDrag);
-
-        this._instance.removeEventListener('after-camera-update', this._boundUpdateLabels);
 
         this._shapes.forEach(shape => this._instance.remove(shape));
         this._drawTool.dispose();
@@ -353,6 +347,7 @@ export default class AnnotationManager {
         })
             .then(shape => {
                 this.addShape(shape as Shape<PieroShapeUserData>, type, defaultName);
+                shape?.rebuildLabels();
             })
             .finally(() => this._store.setIsUserDrawing(false));
     }
@@ -571,26 +566,6 @@ export default class AnnotationManager {
         return result;
     }
 
-    // private async importAnnotation(
-    //     feature: GeoJSON.Feature,
-    //     skipNames: Set<string>,
-    // ): Promise<boolean> {
-    //     if (feature.properties == null || typeof feature.properties !== 'object') {
-    //         feature.properties = {};
-    //     }
-    //     if (feature.properties.title == null) {
-    //         feature.properties.title = MathUtils.generateUUID();
-    //     }
-
-    //     if (skipNames.has(feature.properties.title)) {
-    //         return false;
-    //     }
-
-    //     const shape = await this.importShapeFromGeoJSON(feature);
-    //     this.pushNewAnnotation(feature.properties.title, shape, feature.properties);
-    //     return true;
-    // }
-
     private loadAnnotationsFromConfiguration(): void {
         const config = getConfig();
 
@@ -705,13 +680,5 @@ export default class AnnotationManager {
         annotation.object.visible = annotation.visible;
         annotation.object.traverse(o => (o.visible = annotation.visible));
         this._instance.notifyChange();
-    }
-
-    private updateLabels(): void {
-        this._shapes.forEach(shape => {
-            if (shape.visible) {
-                shape.rebuildLabels();
-            }
-        });
     }
 }
