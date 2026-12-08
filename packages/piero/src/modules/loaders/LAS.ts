@@ -1,6 +1,7 @@
 import PointCloud from '@giro3d/giro3d/entities/PointCloud';
 import COPCSource from '@giro3d/giro3d/sources/COPCSource';
 import LASSource from '@giro3d/giro3d/sources/LASSource';
+import { Copc } from 'copc';
 import z from 'zod';
 
 import type { DatasetBuilder, LoadDatasetFromFile } from '@/api/dataset';
@@ -11,6 +12,7 @@ import * as config from '@/configuration';
 import { ColorMap } from '@/configuration/colormap';
 import { toGiro3DColorMap } from '@/utils/Configuration';
 import { getStringUrl } from '@/utils/Configuration';
+import { nonNull } from '@/utils/Types';
 
 const Style = z.object({
     colorMap: ColorMap.default({ max: 100, min: 0, ramp: 'Greys' }),
@@ -66,7 +68,55 @@ const copcBuilder: DatasetBuilder = context => {
     });
 };
 
-const loader: LoadDatasetFromFile = context => {
+const loadFromURL: LoadDatasetFromFile = async context => {
+    const url = context.file as string;
+
+    try {
+        // Try to determine if remote file is COPC
+        const metadata = await Copc.create(url);
+        const rootpage = await Copc.loadHierarchyPage(url, metadata.info.rootHierarchyPage);
+        const rootNode = nonNull(rootpage.nodes['0-0-0-0']);
+        const view = await Copc.loadPointDataView(url, metadata, rootNode);
+        const pointCount = view.pointCount;
+        const z = view.getter('Z');
+        let min = +Infinity;
+        let max = -Infinity;
+        for (let i = 0; i < pointCount; i += 1) {
+            const p = z(i);
+            min = Math.min(p, min);
+            max = Math.max(p, max);
+        }
+
+        const copc: LASDataset = {
+            attribute: 'Z',
+            name: context.filename,
+            style: {
+                colorMap: {
+                    max: max,
+                    min: min,
+                    ramp: 'Viridis',
+                },
+            },
+            type: 'copc',
+            url,
+            visible: true,
+        };
+
+        return copc;
+    } catch {
+        // File is a regular LAS file.
+        const las: LASDataset = {
+            name: context.filename,
+            type: 'las',
+            url,
+            visible: true,
+        };
+
+        return Promise.resolve(las);
+    }
+};
+
+const loadFromFile: LoadDatasetFromFile = context => {
     const result: LASDataset = {
         name: context.filename,
         // TODO we currently cannot stream a COPC file from a file, it causes an error during decoding
@@ -78,6 +128,14 @@ const loader: LoadDatasetFromFile = context => {
     };
 
     return Promise.resolve(result);
+};
+
+const loader: LoadDatasetFromFile = context => {
+    if (typeof context.file === 'string') {
+        return loadFromURL(context);
+    }
+
+    return loadFromFile(context);
 };
 
 /**
