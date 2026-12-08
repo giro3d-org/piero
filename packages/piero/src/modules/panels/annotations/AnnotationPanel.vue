@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { ref, watch } from 'vue';
+    import { computed, ref, watch } from 'vue';
 
     import type AnnotationMode from '@/types/AnnotationMode';
     import type Named from '@/types/Named';
@@ -18,9 +18,18 @@
     import Download from '@/utils/Download';
 
     import AnnotationItem from './AnnotationItem.vue';
+    import { useAnnotationPanelStore } from './store';
 
     const annotations = useAnnotationStore();
+    const panel = useAnnotationPanelStore();
     const cameraStore = useCameraStore();
+
+    const showPickingSwitch = computed(
+        () =>
+            panel.configuration.showCreatePolygonButton ||
+            panel.configuration.showCreateLineButton ||
+            panel.configuration.showCreatePointButton,
+    );
 
     const annotationMode = ref<AnnotationMode>(annotations.getAnnotationMode());
     watch(annotationMode, newMode => {
@@ -84,6 +93,7 @@
         >
         <DropdownView
             label="Picking mode"
+            v-if="showPickingSwitch"
             description-position="top"
             :current="annotationModes[0]"
             :items="annotationModes"
@@ -92,6 +102,7 @@
         />
         <ButtonWithIcon
             title="Add point annotation"
+            v-if="panel.configuration.showCreatePointButton"
             text="New points"
             icon="bi-pin"
             class="btn-primary my-1"
@@ -99,6 +110,7 @@
         />
         <ButtonWithIcon
             title="Add line annotation"
+            v-if="panel.configuration.showCreateLineButton"
             text="New line"
             icon="bi-bezier2"
             class="btn-primary my-1"
@@ -106,12 +118,14 @@
         />
         <ButtonWithIcon
             title="Add polygon annotation"
+            v-if="panel.configuration.showCreatePolygonButton"
             text="New polygon"
             icon="bi-heptagon"
             class="btn-primary my-1"
             @click="annotations.createPolygon()"
         />
         <ButtonWithIcon
+            v-if="panel.configuration.showExportButton"
             title="Export annotations to GeoJSON"
             text="Export annotations"
             icon="bi-box-arrow-right"
@@ -119,6 +133,7 @@
             @click="exportAnnotations"
         />
         <ImportButton
+            v-if="panel.configuration.showImportButton"
             title="Import annotation from GeoJSON"
             text="Import annotations"
             class="my-1"
