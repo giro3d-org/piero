@@ -12,7 +12,7 @@ hero:
     actions:
         - theme: brand
           text: Demo
-          link: https://piero.giro3d.org/ 
+          link: https://piero.giro3d.org/demo/
         - theme: alt
           text: What is Piero ?
           link: /what-is-piero
