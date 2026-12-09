@@ -12,6 +12,24 @@ Users can:
 
 - Create point, line, and polygon annotations
 - Edit annotation geometry and properties
-- Style annotations with different colors and styles
 - Import and export annotations as GeoJSON files
-- Toggle annotation visibility
+- Toggle annotation label visibility
+
+## Configuration
+
+This module can be configured in the `modules` section of the configuration, as such:
+
+```json
+{
+    ...,
+    modules: {
+        "builtin-panel-annotations": {
+            "showexportbutton": true,
+            "showimportbutton": true,
+            "showcreatepointbutton": true,
+            "showcreatelinebutton": true,
+            "showcreatepolygonbutton": true,
+        }
+    }
+}
+```

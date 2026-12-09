@@ -1,14 +1,13 @@
 import type Instance from '@giro3d/giro3d/core/Instance';
 import type PickResult from '@giro3d/giro3d/core/picking/PickResult';
 import type {
-    SegmentLabelFormatter,
+    LineLabelFormatter,
     SurfaceLabelFormatter,
     VertexLabelFormatter,
 } from '@giro3d/giro3d/entities/Shape';
 import type { CreationOptions } from '@giro3d/giro3d/interactions/DrawTool';
-import type View from '@giro3d/giro3d/renderer/View';
 import type { Geometry, Position } from 'geojson';
-import type { Vector2 } from 'three';
+import type { Vector2, Vector3 } from 'three';
 
 import Coordinates from '@giro3d/giro3d/core/geographic/Coordinates';
 import CoordinateSystem from '@giro3d/giro3d/core/geographic/CoordinateSystem';
@@ -20,7 +19,7 @@ import DrawTool, {
     inhibitHook,
     limitRemovePointHook,
 } from '@giro3d/giro3d/interactions/DrawTool';
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils } from 'three';
 
 import type { AnnotationType } from '@/configuration/annotation';
 import type CameraController from '@/services/CameraController';
@@ -37,29 +36,6 @@ import { toGiro3DCoordinates } from '@/utils/Configuration';
 import Measure from '@/utils/Measure';
 import { getColorScheme } from '@/utils/theme';
 
-function promptTitle(defaultValue: string): string | null {
-    return window.prompt('Annotation name', defaultValue);
-}
-
-const numberFormat = new Intl.NumberFormat(undefined, {
-    maximumFractionDigits: 1,
-});
-
-const areaFormatter: SurfaceLabelFormatter = values => {
-    let area = values.area;
-
-    let unit = 'm²';
-    if (area > 1_000_000) {
-        area = area / 1_000_000;
-        unit = 'km²';
-    }
-
-    return `${numberFormat.format(area)} ${unit}`;
-};
-
-const tmpStart = new Vector3();
-const tmpEnd = new Vector3();
-
 function getAnnoationTypeFromGeoJSONGeometry(geom: Geometry): AnnotationType {
     switch (geom.type) {
         case 'LineString':
@@ -75,38 +51,29 @@ function getAnnoationTypeFromGeoJSONGeometry(geom: Geometry): AnnotationType {
     }
 }
 
-const lengthFormatter: (view: View) => SegmentLabelFormatter = (view: View) => values => {
-    const { camera } = view;
-    const { end, start } = values;
-
-    const ndcStart = tmpStart.copy(start).project(camera);
-    const ndcEnd = tmpEnd.copy(end).project(camera);
-
-    const sqLimit = Math.pow(100 / view.width, 2); // pixels
-
-    const distanceOnScreen = ndcStart.distanceToSquared(ndcEnd);
-
-    // Don't display the label if the segment is too short on the screen
-    if (distanceOnScreen < sqLimit) {
-        return null;
-    }
-
-    let length = values.length;
-
-    if (length == null || length <= 0) {
-        return null;
-    }
-
-    let unit = 'm';
-    if (length > 1_000) {
-        length = length / 1_000;
-        unit = 'km';
-    }
-
-    return `${numberFormat.format(length)} ${unit}`;
-};
+function promptTitle(defaultValue: string): string | null {
+    return window.prompt('Annotation name', defaultValue);
+}
 
 const pointFormatter: VertexLabelFormatter = values => {
+    const shape = values.shape as Shape<PieroShapeUserData>;
+    if (shape.userData.annotation) {
+        return shape.userData.annotation.title;
+    }
+
+    return null;
+};
+
+const surfaceFormatter: SurfaceLabelFormatter = values => {
+    const shape = values.shape as Shape<PieroShapeUserData>;
+    if (shape.userData.annotation) {
+        return shape.userData.annotation.title;
+    }
+
+    return null;
+};
+
+const lineFormatter: LineLabelFormatter = values => {
     const shape = values.shape as Shape<PieroShapeUserData>;
     if (shape.userData.annotation) {
         return shape.userData.annotation.title;
@@ -120,7 +87,6 @@ export default class AnnotationManager {
     private readonly _boundOnEndDrag: () => void;
     private readonly _boundOnKeyDown: (e: KeyboardEvent) => void;
     private readonly _boundOnStartDrag: () => void;
-    private readonly _boundUpdateLabels: () => void;
     private readonly _colorScheme: ColorScheme = getColorScheme();
     private readonly _drawTool: DrawTool;
     private _editedShape: Shape<PieroShapeUserData> | null = null;
@@ -147,7 +113,6 @@ export default class AnnotationManager {
             camera.enabled = false;
         };
 
-        this._boundUpdateLabels = this.updateLabels.bind(this);
         this._boundExitEdition = (): void => {
             this._instance.domElement.removeEventListener('contextmenu', this._boundExitEdition);
             this.stopEdition(false);
@@ -159,8 +124,6 @@ export default class AnnotationManager {
 
         this._boundOnKeyDown = this.onKeyDown.bind(this);
         document.addEventListener('keydown', this._boundOnKeyDown);
-
-        this._instance.addEventListener('after-camera-update', this._boundUpdateLabels);
 
         this._store.$onAction(({ after, args, name }) => {
             after(() => {
@@ -204,8 +167,6 @@ export default class AnnotationManager {
 
         this._drawTool.removeEventListener('start-drag', this._boundOnStartDrag);
         this._drawTool.removeEventListener('end-drag', this._boundOnEndDrag);
-
-        this._instance.removeEventListener('after-camera-update', this._boundUpdateLabels);
 
         this._shapes.forEach(shape => this._instance.remove(shape));
         this._drawTool.dispose();
@@ -275,9 +236,10 @@ export default class AnnotationManager {
         const result = new Shape<PieroShapeUserData>({
             beforeRemovePoint: limitRemovePointHook(2),
             color: this._colorScheme.primary,
-            segmentLabelFormatter: lengthFormatter(this._instance.view),
+            lineLabelFormatter: lineFormatter,
             showLine: true,
-            showSegmentLabels: true,
+            showLineLabel: true,
+            showSegmentLabels: false,
             showVertexLabels: false,
             showVertices: true,
         });
@@ -325,7 +287,7 @@ export default class AnnotationManager {
             showSurfaceLabel: true,
             showVertexLabels: false,
             showVertices: true,
-            surfaceLabelFormatter: areaFormatter,
+            surfaceLabelFormatter: surfaceFormatter,
         });
         result.setPoints(points);
         return result;
@@ -353,14 +315,15 @@ export default class AnnotationManager {
         })
             .then(shape => {
                 this.addShape(shape as Shape<PieroShapeUserData>, type, defaultName);
+                shape?.rebuildLabels();
             })
             .finally(() => this._store.setIsUserDrawing(false));
     }
 
     private drawLine(): void {
         this.draw('createLineString', 'linestring', 'New line annotation', {
-            segmentLabelFormatter: lengthFormatter(this._instance.view),
-            showSegmentLabels: this._store.showLabels(),
+            lineLabelFormatter: lineFormatter,
+            showLineLabel: this._store.showLabels(),
         });
     }
 
@@ -376,7 +339,7 @@ export default class AnnotationManager {
     private drawPolygon(): void {
         this.draw('createPolygon', 'polygon', 'New polygon annotation', {
             showSurfaceLabel: this._store.showLabels(),
-            surfaceLabelFormatter: areaFormatter,
+            surfaceLabelFormatter: surfaceFormatter,
         });
     }
 
@@ -571,26 +534,6 @@ export default class AnnotationManager {
         return result;
     }
 
-    // private async importAnnotation(
-    //     feature: GeoJSON.Feature,
-    //     skipNames: Set<string>,
-    // ): Promise<boolean> {
-    //     if (feature.properties == null || typeof feature.properties !== 'object') {
-    //         feature.properties = {};
-    //     }
-    //     if (feature.properties.title == null) {
-    //         feature.properties.title = MathUtils.generateUUID();
-    //     }
-
-    //     if (skipNames.has(feature.properties.title)) {
-    //         return false;
-    //     }
-
-    //     const shape = await this.importShapeFromGeoJSON(feature);
-    //     this.pushNewAnnotation(feature.properties.title, shape, feature.properties);
-    //     return true;
-    // }
-
     private loadAnnotationsFromConfiguration(): void {
         const config = getConfig();
 
@@ -705,13 +648,5 @@ export default class AnnotationManager {
         annotation.object.visible = annotation.visible;
         annotation.object.traverse(o => (o.visible = annotation.visible));
         this._instance.notifyChange();
-    }
-
-    private updateLabels(): void {
-        this._shapes.forEach(shape => {
-            if (shape.visible) {
-                shape.rebuildLabels();
-            }
-        });
     }
 }
