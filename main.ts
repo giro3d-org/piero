@@ -5,6 +5,7 @@ import { CityJSONLoader } from '@giro3d/piero-plugin-cityjson';
 import { GeohashGeocoder } from '@giro3d/piero-plugin-geohash';
 import { OBJLoader } from '@giro3d/piero-plugin-obj';
 // Import Giro3D CSS
+import '@giro3d/piero/piero.css';
 
 // You can customize Piero's theme by using a custom .scss file
 import './theme.scss';
