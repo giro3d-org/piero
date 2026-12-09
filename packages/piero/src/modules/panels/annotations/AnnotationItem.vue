@@ -6,7 +6,6 @@
 
     import Icon from '@/components/atoms/Icon.vue';
     import IconList from '@/components/atoms/IconList.vue';
-    import AttributeItem from '@/components/AttributeItem.vue';
     import { showContextMenu } from '@/components/contextmenu/contextMenu';
     import EmptyIndicator from '@/components/panels/EmptyIndicator.vue';
     import VisibilityControl from '@/components/VisibilityControl.vue';
@@ -124,17 +123,20 @@
             <table class="table table-striped table-sm table-responsive-sm" v-else>
                 <thead>
                     <tr>
-                        <th>Key</th>
+                        <th>Attribute</th>
                         <th>Value</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <AttributeItem
+                    <template
                         v-for="[key, value] of Object.entries(annotation.properties)"
                         :key="key"
-                        :attr-name="key"
-                        :attr-value="value"
-                    />
+                    >
+                        <tr>
+                            <td>{{ key }}</td>
+                            <td>{{ value }}</td>
+                        </tr>
+                    </template>
                 </tbody>
             </table>
         </div>
