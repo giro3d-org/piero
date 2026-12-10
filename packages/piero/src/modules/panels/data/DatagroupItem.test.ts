@@ -21,18 +21,22 @@ beforeEach(() => {
     group = new Datagroup({
         children: [
             {
+                id: 'aab8ab8c-6861-43b5-9c8b-f54e25828fa3',
                 name: 'a',
                 type: 'testType',
             },
             {
+                id: 'ecbe0919-7c2f-437c-a60c-baac295eb076',
                 name: 'ab',
                 type: 'testType',
             },
             {
+                id: 'c8664cc8-bbd3-4bf7-8a61-7d32ab75aef9',
                 name: 'abc',
                 type: 'testType',
             },
             {
+                id: '6f99436a-61cb-405a-ad72-0b708afd1fcc',
                 name: 'bcda',
                 type: 'testTypeB',
             },

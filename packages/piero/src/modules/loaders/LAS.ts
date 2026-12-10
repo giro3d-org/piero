@@ -2,6 +2,7 @@ import PointCloud from '@giro3d/giro3d/entities/PointCloud';
 import COPCSource from '@giro3d/giro3d/sources/COPCSource';
 import LASSource from '@giro3d/giro3d/sources/LASSource';
 import { Copc } from 'copc';
+import { MathUtils } from 'three';
 import z from 'zod';
 
 import type { DatasetBuilder, LoadDatasetFromFile } from '@/api/dataset';
@@ -89,6 +90,7 @@ const loadFromURL: LoadDatasetFromFile = async context => {
 
         const copc: LASDataset = {
             attribute: 'Z',
+            id: MathUtils.generateUUID(),
             name: context.filename,
             style: {
                 colorMap: {
@@ -106,6 +108,7 @@ const loadFromURL: LoadDatasetFromFile = async context => {
     } catch {
         // File is a regular LAS file.
         const las: LASDataset = {
+            id: MathUtils.generateUUID(),
             name: context.filename,
             type: 'las',
             url,
@@ -118,6 +121,7 @@ const loadFromURL: LoadDatasetFromFile = async context => {
 
 const loadFromFile: LoadDatasetFromFile = context => {
     const result: LASDataset = {
+        id: MathUtils.generateUUID(),
         name: context.filename,
         // TODO we currently cannot stream a COPC file from a file, it causes an error during decoding
         // (something like "Error: Invalid EVLR header length (must be 60)"),

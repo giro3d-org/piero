@@ -8,6 +8,7 @@ const config: Configuration = {
     data: [
         {
             attribution: '© OpenStreetMap contributors',
+            id: 'osm',
             name: 'OSM',
             type: 'osm',
             visible: true,

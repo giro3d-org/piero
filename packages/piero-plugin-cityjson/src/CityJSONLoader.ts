@@ -11,6 +11,7 @@ import type z from 'zod';
 
 import EntityPanel from '@giro3d/giro3d/gui/EntityPanel';
 import { configuration } from '@giro3d/piero';
+import { MathUtils } from 'three';
 
 import CityJSONEntity, { isCityJSONPickResult } from './CityJSONEntity';
 import CityJSONEntityInspector from './CityJSONEntityInspector';
@@ -28,6 +29,7 @@ export type CityJSONDataset = z.infer<typeof CityJSONDataset>;
 
 export const loader: api.dataset.LoadDatasetFromFile = context => {
     const result = {
+        id: MathUtils.generateUUID(),
         name: context.filename,
         type: 'cityjson',
         url: context.file,

@@ -60,6 +60,12 @@ export class ConfigurationBuilder {
     }
 }
 
+export class ConfigurationError extends Error {
+    public constructor(msg: string) {
+        super(`Configuration error: ${msg}`);
+    }
+}
+
 export function defaultConfiguration(): Configuration {
     const input: Configuration = {
         version: 2,

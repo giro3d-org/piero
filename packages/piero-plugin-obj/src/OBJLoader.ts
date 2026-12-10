@@ -2,6 +2,7 @@ import type { api, Module, PieroContext } from '@giro3d/piero';
 import type z from 'zod';
 
 import { configuration } from '@giro3d/piero';
+import { MathUtils } from 'three';
 
 import OBJEntity from './OBJEntity';
 
@@ -13,6 +14,7 @@ export type OBJDataset = z.infer<typeof OBJDataset>;
 
 const loader: api.dataset.LoadDatasetFromFile = context => {
     const result = {
+        id: MathUtils.generateUUID(),
         name: context.filename,
         type: 'obj',
         url: context.file,
