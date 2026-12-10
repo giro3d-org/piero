@@ -1,3 +1,6 @@
+import type { DimensionName } from '@giro3d/giro3d/sources/las/dimension';
+import type { DimensionFilter, FilterOperator } from '@giro3d/giro3d/sources/las/filter';
+
 import PointCloud from '@giro3d/giro3d/entities/PointCloud';
 import COPCSource from '@giro3d/giro3d/sources/COPCSource';
 import LASSource from '@giro3d/giro3d/sources/LASSource';
@@ -19,8 +22,62 @@ const Style = z.object({
     colorMap: ColorMap.default({ max: 100, min: 0, ramp: 'Greys' }),
 });
 
+export const DimensionNameSchema: z.ZodType<DimensionName> = z.union([
+    z.literal('X'),
+    z.literal('Y'),
+    z.literal('Z'),
+    z.literal('Intensity'),
+    z.literal('ReturnNumber'),
+    z.literal('NumberOfReturns'),
+    z.literal('ScanDirectionFlag'),
+    z.literal('EdgeOfFlightLine'),
+    z.literal('Classification'),
+    z.literal('ScanAngle'),
+    z.literal('ScanAngleRank'),
+    z.literal('Red'),
+    z.literal('Green'),
+    z.literal('Blue'),
+    z.literal('UserData'),
+    z.literal('ScannerChannel'),
+    z.literal('PointSourceId'),
+    z.literal('Infrared'),
+    z.literal('ScanChannel'),
+    z.literal('ScannerChannel'),
+    z.literal('GpsTime'),
+]);
+
+const SimpleOperator: z.ZodType<Exclude<FilterOperator, 'in' | 'not_in'>> = z.union([
+    z.literal('equal'),
+    z.literal('less'),
+    z.literal('lessequal'),
+    z.literal('greater'),
+    z.literal('greaterequal'),
+    z.literal('not'),
+]);
+export type SimpleOperator = z.infer<typeof SimpleOperator>;
+
+const ComplexOperator: z.ZodType<Extract<FilterOperator, 'in' | 'not_in'>> = z.union([
+    z.literal('in'),
+    z.literal('not_in'),
+]);
+export type ComplexOperator = z.infer<typeof ComplexOperator>;
+
+const SimpleFilter = z.object({
+    dimension: DimensionNameSchema,
+    operator: SimpleOperator,
+    value: z.number(),
+});
+const ComplexFilter = z.object({
+    dimension: DimensionNameSchema,
+    operator: ComplexOperator,
+    values: z.array(z.number()).transform(vals => new Set(vals)),
+});
+export const Filter: z.ZodType<DimensionFilter> = z.union([SimpleFilter, ComplexFilter]);
+export type Filter = z.infer<typeof Filter>;
+
 export const LASDataset = config.dataset.Dataset.extend({
     attribute: z.string().optional(),
+    filters: z.array(Filter).optional(),
     style: Style.optional(),
     url: config.url.Url,
 });
@@ -45,6 +102,7 @@ const copcBuilder: DatasetBuilder = context => {
 
     const entity = new PointCloud({
         source: new COPCSource({
+            filters: dataset.filters,
             url: dataset.url,
         }),
     });

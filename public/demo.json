@@ -89,6 +89,17 @@
                     "url": "https://3d.oslandia.com/piero/LHD_FXX_0842_6520_PTS_LAMB93_IGN69.copc.laz"
                 },
                 {
+                    "type": "copc",
+                    "name": "LIDAR HD (Classifications 3 & 6 only)",
+                    "attribute": "Classification",
+                    "filters": [
+                        { "dimension": "Classification", "operator": "in", "values": [3, 6] }
+                    ],
+                    "attribution": "© IGN",
+                    "id": "LHD_FXX_0842_6520_PTS_LAMB93_IGN69.copc.laz-filter",
+                    "url": "https://3d.oslandia.com/piero/LHD_FXX_0842_6520_PTS_LAMB93_IGN69.copc.laz"
+                },
+                {
                     "name": "BD TOPO",
                     "id": "bdtopo",
                     "attribution": "© IGN",
