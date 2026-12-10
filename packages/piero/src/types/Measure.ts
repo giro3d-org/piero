@@ -5,9 +5,7 @@ import type Measure3D from '@/giro3d/Measure3D';
 import Download from '@/utils/Download';
 
 type MeasureEventMap = {
-    visible: {
-        /** empty */
-    };
+    visible: {/** empty */};
 };
 
 export default class Measure extends EventDispatcher<MeasureEventMap> {

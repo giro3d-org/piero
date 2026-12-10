@@ -5,9 +5,8 @@ import Geohash from 'latlon-geohash';
 
 const validationRegex = /^[0-9bcdefghjkmnpqrstuvwxyz]{3,12}$/;
 
-export default class GeohashSearchProvider
-    implements api.search.SearchProvider<api.search.LocationSearchResult>
-{
+export default class GeohashSearchProvider implements api.search
+    .SearchProvider<api.search.LocationSearchResult> {
     public readonly name = 'Geohash';
 
     public async search(query: string): Promise<api.search.LocationSearchResult[]> {

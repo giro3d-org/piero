@@ -50,12 +50,8 @@ CameraControls.install({
 });
 
 type CameraControllerEventMap = {
-    'interaction-end': {
-        /** empty */
-    };
-    'interaction-start': {
-        /** empty */
-    };
+    'interaction-end': {/** empty */};
+    'interaction-start': {/** empty */};
 };
 
 const tmpVec3 = new Vector3();

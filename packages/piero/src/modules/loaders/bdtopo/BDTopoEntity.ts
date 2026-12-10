@@ -24,10 +24,9 @@ import { fillObject3DUserData } from '@/loaders/userData';
 type FeatureCollectionConstructorOptions = ConstructorParameters<typeof FeatureCollection>[0];
 
 /** Options for {@link BDTopoEntity} */
-export interface BDTopoEntityOptions
-    extends Partial<
-        Pick<FeatureCollectionConstructorOptions, 'extent' | 'ignoreZ' | 'maxLevel' | 'minLevel'>
-    > {
+export interface BDTopoEntityOptions extends Partial<
+    Pick<FeatureCollectionConstructorOptions, 'extent' | 'ignoreZ' | 'maxLevel' | 'minLevel'>
+> {
     /**
      * Set the elevation of the features received from the source.
      * It can be a constant for every feature, or a callback.

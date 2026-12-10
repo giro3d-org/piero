@@ -340,20 +340,10 @@ function toSimpleFeatures(features: FeatureLike[]): SimpleFeature[] {
 export type SimpleFeature = Feature<SimpleGeometry>;
 
 export type SimpleGeometry =
-    | LineString
-    | MultiLineString
-    | MultiPoint
-    | MultiPolygon
-    | Point
-    | Polygon;
+    LineString | MultiLineString | MultiPoint | MultiPolygon | Point | Polygon;
 
 export type SimpleGeometryType =
-    | 'LineString'
-    | 'MultiLineString'
-    | 'MultiPoint'
-    | 'MultiPolygon'
-    | 'Point'
-    | 'Polygon';
+    'LineString' | 'MultiLineString' | 'MultiPoint' | 'MultiPolygon' | 'Point' | 'Polygon';
 
 export default {
     fetchZCoordinates,

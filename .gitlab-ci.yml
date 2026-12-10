@@ -1,5 +1,5 @@
 default:
-    image: node:24
+    image: node:26
     id_tokens:
         NPM_ID_TOKEN:
             aud: 'npm:registry.npmjs.org'
