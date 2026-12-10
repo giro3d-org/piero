@@ -22,10 +22,10 @@ This is the library version of the [Piero web application](https://giro3d.org/pi
 
 ## Getting started
 
-This library is built with Vue.js, but you don't need Vue to use the library (unless you want to write your own components).
+This library is built with [Vue](https://vuejs.org/), but you don't need Vue to use the library (unless you want to write your own components).
 
 ```shell
-npm install @
+npm install @giro3d/piero
 ```
 
 Then create an `index.html` file
@@ -132,7 +132,7 @@ createPieroApp({
 });
 ```
 
-Refer to [CONFIGURATION.md](https://gitlab.com/giro3d/piero/-/blob/main/CONFIGURATION.md) for more information.
+Refer to the [online documentation](https://piero.giro3d.org/configuration.html) for more information.
 
 ## Custom theme
 
