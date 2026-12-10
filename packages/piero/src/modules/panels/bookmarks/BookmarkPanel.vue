@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import type geojson from 'geojson';
 
-    import { ref } from 'vue';
+    import { computed, ref } from 'vue';
 
     import type { Bookmark } from '@/configuration/bookmark';
 
@@ -27,6 +27,7 @@
     const showModal = ref(false);
     const saveState = ref(true);
     const newBookmarkName = ref('New bookmark');
+    const visibleDatasets = computed(() => datasets.getVisibleDatasets().map(ds => ds.name));
 
     function addBookmark(): void {
         showModal.value = false;
@@ -122,7 +123,21 @@
                     class="form-check-input"
                     id="exampleCheck1"
                 />
-                <label class="form-check-label" for="exampleCheck1">Save dataset visibility</label>
+                <label class="form-check-label" for="exampleCheck1"
+                    >Save dataset visibility
+                    <span
+                        class="text-secondary ms-1"
+                        data-bs-toggle="popover"
+                        data-bs-content="help"
+                        :title="
+                            visibleDatasets.length > 0
+                                ? visibleDatasets.join(', ')
+                                : 'No visible dataset'
+                        "
+                    >
+                        <i class="bi bi-card-checklist"></i>
+                    </span>
+                </label>
                 <div id="emailHelp" class="form-text">
                     When activating the bookmark, datasets are hidden/shown according to the saved
                     state.
