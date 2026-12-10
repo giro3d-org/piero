@@ -81,8 +81,12 @@ const appConfig = defineConfig(config => {
                           '@giro3d/piero-plugin-obj': fileURLToPath(
                               new URL('./packages/piero-plugin-obj/src', import.meta.url),
                           ),
+                          // This CSS file only exists in builds. However it is not strictly
+                          // required by the demo app in hot reload mode since it uses the
+                          // SCSS alternative. Thus, we import a "fake", empty CSS file to avoid
+                          // import errors.
                           '@giro3d/piero/piero.css': fileURLToPath(
-                              new URL('./packages/piero/dist/assets/piero.css', import.meta.url),
+                              new URL('./public/empty.css', import.meta.url),
                           ),
                           '@giro3d/piero/piero.scss': fileURLToPath(
                               new URL('./packages/piero/src/piero.scss', import.meta.url),
