@@ -10,28 +10,18 @@ export enum DatasetState {
     Failed,
 }
 export type DatasetEventMap = {
-    delete: {
-        /** empty */
-    };
-    opacity: {
-        /** empty */
-    };
+    delete: {/** empty */};
+    opacity: {/** empty */};
     state: {
         newState: DatasetState;
         oldState: DatasetState;
     };
 
-    visible: {
-        /** empty */
-    };
-    zOrder: {
-        /** empty */
-    };
+    visible: {/** empty */};
+    zOrder: {/** empty */};
 };
 
-export type DatasetGroupEventMap = DatasetEventMap & {
-    /** empty */
-};
+export type DatasetGroupEventMap = DatasetEventMap & {/** empty */};
 
 /** Dataset or group item */
 export type DatasetOrGroup = Datagroup | Dataset;

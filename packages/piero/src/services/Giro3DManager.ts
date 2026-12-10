@@ -57,9 +57,7 @@ if (import.meta.env.VITE_AUTHORIZATIONS) {
 }
 
 type Giro3DManagerEventMap = {
-    update: {
-        /** empty */
-    };
+    update: {/** empty */};
 };
 
 export default class Giro3DManager extends EventDispatcher<Giro3DManagerEventMap> {

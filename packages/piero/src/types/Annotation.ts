@@ -12,9 +12,7 @@ type AnnotationEventMap = {
     visible: EmptyEvent;
 };
 
-type EmptyEvent = {
-    /** empty */
-};
+type EmptyEvent = {/** empty */};
 
 export type PieroShapeUserData = {
     annotation?: Annotation;
