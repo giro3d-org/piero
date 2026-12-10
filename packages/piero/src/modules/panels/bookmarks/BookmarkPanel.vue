@@ -154,7 +154,7 @@
         <BookmarkItem
             v-for="bookmark in bookmarkStore.getBookmarks()"
             :key="bookmark.title"
-            :name="bookmark.title"
+            :bookmark="bookmark"
             v-on:delete="bookmarkStore.remove(bookmark)"
             v-on:goto="goTo(bookmark)"
         />
