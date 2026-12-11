@@ -3,6 +3,7 @@
 import type { EventDispatcher } from 'three';
 
 import type { AnalysisApi } from './api/analysis';
+import type { AnnotationApi } from './api/annotations';
 import type { BookmarkApi } from './api/bookmarks';
 import type { DatasetApi } from './api/dataset';
 import type { HttpApi } from './api/http';
@@ -47,6 +48,11 @@ export interface PieroContext {
      * Interface to the analysis API.
      */
     analysis: AnalysisApi;
+
+    /**
+     * Interface to the annotation API.
+     */
+    annotations: AnnotationApi;
 
     /**
      * Bookmark related functions.

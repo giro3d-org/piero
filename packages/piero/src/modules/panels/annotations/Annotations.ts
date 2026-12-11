@@ -27,7 +27,7 @@ export default class Annotations implements Module {
 
         context.panels.register({
             component: AnnotationPanel,
-            icon: 'bi-vector-pen',
+            icon: 'bi-tags-fill',
             id: 'annotations',
             title: 'Annotations',
         });

@@ -156,7 +156,7 @@
         if (
             cameraStore.getNavigationMode() === 'position-on-map' ||
             cameraStore.isUserInteracting() ||
-            annotationStore.isUserDrawing() ||
+            annotationStore.isUserDrawing ||
             measurementStore.isUserMeasuring()
         ) {
             return;
@@ -207,7 +207,7 @@
             if (
                 cameraStore.getNavigationMode() === 'position-on-map' ||
                 cameraStore.getNavigationMode() === 'orbit' ||
-                annotationStore.isUserDrawing() ||
+                annotationStore.isUserDrawing ||
                 measurementStore.isUserMeasuring()
             ) {
                 return;

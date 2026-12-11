@@ -30,7 +30,9 @@ import '@imengyu/vue3-context-menu/lib/vue3-context-menu.css';
 import Download from '@/utils/Download';
 
 import './piero.scss';
+import { AnnotationApiImpl } from './api/annotations';
 import { PanelApiImpl } from './api/panels';
+import { useAnnotationStore } from './stores/annotations';
 import { usePanelStore } from './stores/panels';
 import { useSettingsStore } from './stores/settings';
 
@@ -119,6 +121,7 @@ export default async function createPieroApp(params: {
     // to import individual services.
     const context: Omit<PieroContext, 'view'> = {
         analysis: new AnalysisApiImpl(analysisStore),
+        annotations: new AnnotationApiImpl(useAnnotationStore(pinia)),
         baseURL: Download.getBaseUrl(),
         bookmarks: new BookmarkApiImpl(useBookmarkStore(pinia)),
         configuration,

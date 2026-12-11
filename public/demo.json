@@ -503,6 +503,19 @@
             "name": "Graticule"
         }
     ],
+    "annotations": [
+        {
+            "id": "annotation-1",
+            "title": "Lyon Part-Dieu",
+            "type": "point",
+            "coordinate": [4.860069692222422, 45.760324319059436, 170],
+            "properties": {
+                "type": "Train station",
+                "open": true,
+                "yearly_passengers": 1234567
+            }
+        }
+    ],
     "bookmarks": [
         {
             "title": "LIDAR HD",
