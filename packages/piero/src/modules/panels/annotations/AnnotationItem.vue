@@ -1,8 +1,8 @@
 <script setup lang="ts">
-    import { onMounted, onUnmounted, ref } from 'vue';
+    import { reactive } from 'vue';
 
     import type { AnnotationType } from '@/configuration/annotation';
-    import type Annotation from '@/types/Annotation';
+    import type { StatefulAnnotation } from '@/stores/annotations';
 
     import Icon from '@/components/atoms/Icon.vue';
     import IconList from '@/components/atoms/IconList.vue';
@@ -11,20 +11,23 @@
     import VisibilityControl from '@/components/VisibilityControl.vue';
 
     const props = defineProps<{
-        annotation: Annotation;
+        annotation: StatefulAnnotation;
         visible: boolean;
     }>();
 
+    const ann = reactive(props.annotation);
+
+    const properties = props.annotation.properties ?? {};
+    const propCount = Object.keys(properties).length;
+
     const icons: Record<AnnotationType, string> = {
         linestring: 'fg-polyline-pt',
-        multipoint: 'fg-multipoint',
-        point: 'fg-point',
+        point: 'bi-geo-alt-fill',
         polygon: 'fg-polygon-pt',
     };
 
     const titles: Record<AnnotationType, string> = {
         linestring: 'Line',
-        multipoint: 'Points',
         point: 'Point',
         polygon: 'Polygon',
     };
@@ -37,20 +40,6 @@
         'update:visible',
         'zoom',
     ]);
-
-    const isEditing = ref(props.annotation.isEditing);
-
-    const onIsEditingChanged = (): void => {
-        isEditing.value = props.annotation.isEditing;
-    };
-
-    onMounted(() => {
-        props.annotation.addEventListener('isEditing', onIsEditingChanged);
-    });
-
-    onUnmounted(() => {
-        props.annotation.removeEventListener('isEditing', onIsEditingChanged);
-    });
 
     function onContextMenu(e: MouseEvent): void {
         showContextMenu({
@@ -73,9 +62,9 @@
                 },
                 {
                     icon: 'bi-pencil',
-                    label: isEditing.value ? 'Exit edition mode' : 'Edit geometry',
+                    label: ann.isEditing ? 'Exit edition mode' : 'Edit geometry',
                     onClick: (): void =>
-                        isEditing.value
+                        ann.isEditing
                             ? emits('stop-edit', props.annotation)
                             : emits('edit', props.annotation),
                 },
@@ -106,7 +95,7 @@
                     class="icon"
                     title="Attribute table"
                     data-bs-toggle="collapse"
-                    :data-bs-target="`#collapse-${annotation.uuid}`"
+                    :data-bs-target="`#collapse-${annotation.id}`"
                     aria-expanded="false"
                     aria-controls="`#collapse-${annotation.uuid}`"
                 >
@@ -115,30 +104,16 @@
             </div>
         </div>
 
-        <div class="collapse m-2" :id="`collapse-${annotation.uuid}`">
-            <EmptyIndicator
-                text="No properties"
-                v-if="Object.entries(annotation.properties).length === 0"
-            />
-            <table class="table table-striped table-sm table-responsive-sm" v-else>
-                <thead>
-                    <tr>
-                        <th>Attribute</th>
-                        <th>Value</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <template
-                        v-for="[key, value] of Object.entries(annotation.properties)"
-                        :key="key"
-                    >
-                        <tr>
-                            <td>{{ key }}</td>
-                            <td>{{ value }}</td>
-                        </tr>
-                    </template>
-                </tbody>
-            </table>
+        <div class="collapse m-2 text-muted" :id="`collapse-${annotation.id}`">
+            <EmptyIndicator text="No properties" v-if="propCount === 0" />
+            <div v-if="propCount > 0">
+                <dl class="row" :key="key" v-for="[key, value] of Object.entries(properties)">
+                    <dt class="col-sm text-truncate" :title="key">{{ key }}</dt>
+                    <dd class="col-sm text-truncate" :title="value.toString()">
+                        <p class="mb-0">{{ value }}</p>
+                    </dd>
+                </dl>
+            </div>
         </div>
     </li>
 </template>

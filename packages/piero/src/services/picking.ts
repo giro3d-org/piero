@@ -17,7 +17,7 @@ import { Box3, type Object3D, Vector3 } from 'three';
 
 import type ClippingBoxAnalysis from '@/modules/analysis/ClippingBox';
 import type Annotation from '@/types/Annotation';
-import type { PieroShapeUserData } from '@/types/Annotation';
+import type { AnnotationUserData } from '@/types/Annotation';
 import type { Attribute, AttributesGroups } from '@/types/Feature';
 
 import Measure3D from '@/giro3d/Measure3D';
@@ -299,7 +299,7 @@ export default class Picker {
         const attributesGeoJSON = attributesGroups.get('GeoJSON') as Attribute[];
 
         const shape = pickResult.entity;
-        const userData = shape.userData as PieroShapeUserData;
+        const userData = shape.userData as AnnotationUserData;
         const { annotation, measurements, type } = userData;
 
         if (annotation != null) {

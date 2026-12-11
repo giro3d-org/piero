@@ -6,7 +6,8 @@ import { isShapePickResult } from '@giro3d/giro3d/entities/Shape';
 import { Color } from 'three';
 
 import type { MeasureUserData } from '@/giro3d/Measure3D';
-import type { PieroShapeUserData } from '@/types/Annotation';
+
+import type { AnnotationUserData } from './AnnotationManager';
 
 export type ClearHighlightFn = () => void;
 export type HighlightFn = (obj: PickResult) => ClearHighlightFn | null;
@@ -47,7 +48,7 @@ export default class Highlighter {
     }
 
     private highlightShape(pick: ShapePickResult): void {
-        const shape = pick.entity as Shape<MeasureUserData | PieroShapeUserData>;
+        const shape = pick.entity as Shape<AnnotationUserData | MeasureUserData>;
 
         if (shape.userData.highlightable) {
             const previousColor = new Color(shape.color);
