@@ -8,13 +8,9 @@ export type AttributesGroups = Map<string, Attribute[]>;
 
 export default class Feature {
     public readonly attributes: AttributesGroups;
-    public readonly name: string;
-    public readonly parent: string;
     public readonly point: Vector3;
 
-    public constructor(name: string, parent: string, attributes: AttributesGroups, point: Vector3) {
-        this.name = name;
-        this.parent = parent;
+    public constructor(attributes: AttributesGroups, point: Vector3) {
         this.attributes = attributes;
         this.point = point.clone();
     }

@@ -7,15 +7,15 @@
 
     import AttributeGroup from './AttributeGroup.vue';
     import CoordinateTuple from './CoordinateTuple.vue';
+    import EmptyIndicator from './panels/EmptyIndicator.vue';
 
     const props = defineProps<{
         attributes: AttributesGroups;
-        name?: string;
-        parent: string;
         point: Vector3;
     }>();
 
     const copied = ref(false);
+    const entries = [...props.attributes.entries()];
 
     function copyText(): void {
         const value = `${props.point.x};${props.point.y};${props.point.z}`;
@@ -37,7 +37,7 @@
     <div class="card root fs-small">
         <div class="card-header d-flex align-items-center justify-content-between">
             <i class="bi bi-card-checklist"></i>
-            <span class="text-truncate">{{ name ?? parent }}</span>
+            Attributes
             <button
                 @click="$emit('close')"
                 type="button"
@@ -45,11 +45,14 @@
                 aria-label="Close"
             ></button>
         </div>
-        <div class="card-body content p-0">
-            <template :key="index" v-for="(item, index) in attributes.entries()">
-                <hr v-if="index > 0" class="my-1" />
-                <AttributeGroup :title="item[0]" :children="item[1]" />
-            </template>
+        <div class="card-body content p-0 py-2">
+            <div v-if="entries.length > 0">
+                <template :key="index" v-for="(item, index) in entries">
+                    <AttributeGroup :title="item[0]" :children="item[1]" />
+                    <hr v-if="index < entries.length - 1 && item[1].length > 0" class="my-1" />
+                </template>
+            </div>
+            <EmptyIndicator class="my-3" v-else text="No object picked" />
         </div>
         <div class="card-footer py-0">
             <div class="d-flex align-items-center">
