@@ -34,7 +34,6 @@
     const coordinates = ref(new Vector3(0, 0, 0));
     const mouse = new Vector2();
     const pickedFeature = ref<Feature | null>(null);
-    const tooltip = ref<string | null>(null);
     const isLoading = ref(false);
     const showLoadingScreen = ref(true);
     let hasMovedDuringFrame = false;
@@ -173,12 +172,10 @@
         }
 
         if (picked?.feature != null) {
-            tooltip.value = picked.feature.name;
             if (clicked != null) {
                 pickedFeature.value = picked.feature;
             }
         } else {
-            tooltip.value = null;
             if (clicked != null) {
                 pickedFeature.value = null;
             }
@@ -234,8 +231,6 @@
             v-if="pickedFeature != null"
             @close="pickedFeature = null"
             :attributes="pickedFeature.attributes"
-            :name="pickedFeature.name"
-            :parent="pickedFeature.parent"
             :point="pickedFeature.point"
             class="component attribute-panel"
         />
