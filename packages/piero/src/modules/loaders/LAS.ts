@@ -1,6 +1,7 @@
 import type { DimensionName } from '@giro3d/giro3d/sources/las/dimension';
 import type { DimensionFilter, FilterOperator } from '@giro3d/giro3d/sources/las/filter';
 
+import { isPointsPickResult } from '@giro3d/giro3d/core/picking/PickPointsAt';
 import PointCloud from '@giro3d/giro3d/entities/PointCloud';
 import COPCSource from '@giro3d/giro3d/sources/COPCSource';
 import LASSource from '@giro3d/giro3d/sources/LASSource';
@@ -11,6 +12,7 @@ import z from 'zod';
 import type { DatasetBuilder, LoadDatasetFromFile } from '@/api/dataset';
 import type { PieroContext } from '@/context';
 import type { Module } from '@/module';
+import type { AttributeExtractorFn } from '@/services/picking';
 
 import * as config from '@/configuration';
 import { ColorMap } from '@/configuration/colormap';
@@ -127,6 +129,64 @@ const copcBuilder: DatasetBuilder = context => {
     });
 };
 
+const classifications = [
+    'Never classified',
+    'Unassigned',
+    'Ground',
+    'Low vegetation',
+    'Medium vegetation',
+    'High vegetation',
+    'Building',
+    'Low point (noise)',
+    'Reserved',
+    'Water',
+    'Rail',
+    'Road surface',
+    'Reserved',
+    'Wire – guard',
+    'Wire – conductor',
+    'Transmission tower',
+    'Wire connector',
+    'Bridge deck',
+    'High noise',
+];
+
+const attributeExtractor: AttributeExtractorFn = (pickResult, groups) => {
+    if (isPointsPickResult(pickResult)) {
+        const { entity, index, object } = pickResult;
+        if (entity instanceof PointCloud) {
+            const attribute = entity.getActiveAttributes().at(0);
+            if (!attribute) {
+                return;
+            }
+
+            // Scalar attribute
+            const geometry = object.geometry;
+            let pointValueAsString: string = '';
+
+            switch (attribute.attribute.interpretation) {
+                case 'classification':
+                    const classif = geometry.getAttribute('classification').getX(index);
+                    const name =
+                        classif < classifications.length
+                            ? classifications[classif]
+                            : 'User-defined';
+                    pointValueAsString = `${name} (${classif})`;
+                    break;
+                case 'color':
+                    // No point in displaying the color value in the attribute panel
+                    return;
+                case 'unknown':
+                    const scalar = geometry.getAttribute('scalar').getX(index);
+                    pointValueAsString = scalar.toFixed(2);
+                    break;
+            }
+
+            groups.set('Point', [{ key: attribute.attribute.name, value: pointValueAsString }]);
+        }
+    }
+};
+
 const loadFromURL: LoadDatasetFromFile = async context => {
     const url = context.file as string;
 
@@ -209,6 +269,7 @@ export default class LAS implements Module {
 
     public initialize(context: PieroContext): Promise<void> | void {
         context.datasets.registerDatasetType('las', {
+            attributeExtractor,
             builder: lasBuilder,
             fileExtensions: ['laz', 'las'],
             icon: 'fg-multipoint',
@@ -217,6 +278,7 @@ export default class LAS implements Module {
         });
 
         context.datasets.registerDatasetType('copc', {
+            attributeExtractor,
             builder: copcBuilder,
             fileExtensions: ['copc.laz'],
             icon: 'fg-multipoint',
