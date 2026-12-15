@@ -16,6 +16,7 @@
     }>();
 
     const copied = ref(false);
+    const entries = [...props.attributes.entries()];
 
     function copyText(): void {
         const value = `${props.point.x};${props.point.y};${props.point.z}`;
@@ -46,9 +47,9 @@
             ></button>
         </div>
         <div class="card-body content p-0">
-            <template :key="index" v-for="(item, index) in attributes.entries()">
-                <hr v-if="index > 0" class="my-1" />
+            <template :key="index" v-for="(item, index) in entries">
                 <AttributeGroup :title="item[0]" :children="item[1]" />
+                <hr v-if="index < entries.length - 1 && item[1].length > 0" class="my-1" />
             </template>
         </div>
         <div class="card-footer py-0">
