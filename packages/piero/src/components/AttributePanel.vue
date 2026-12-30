@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import type { Vector3 } from 'three';
 
-    import { ref } from 'vue';
+    import { computed, ref } from 'vue';
 
     import type { AttributesGroups } from '@/types/Feature';
 
@@ -15,7 +15,7 @@
     }>();
 
     const copied = ref(false);
-    const entries = [...props.attributes.entries()];
+    const entries = computed(() => [...props.attributes.entries()]);
 
     function copyText(): void {
         const value = `${props.point.x};${props.point.y};${props.point.z}`;
